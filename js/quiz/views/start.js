@@ -8,6 +8,7 @@ import {parseQuizText} from '../parser.js';
 import {exportProgress, importProgress} from '../progress.js';
 import {PREFS, clearSaved, load, quizState, savePack, savePrefs} from '../state.js';
 import {stopTimer} from './test.js';
+import {themeControl} from '../../core/theme.js';
 
 function readStartCfg(){
   var modeEl=document.querySelector('input[name=mode]:checked');
@@ -62,7 +63,7 @@ export function showStart(){
   var title=quizState.title||'Chưa chọn bộ câu hỏi';
   var fileLine=quizState.filename?('Đang sử dụng: '+quizState.filename+' — '+quizState.data.length+' câu hỏi.'):'Chưa có file JSON nào được chọn.';
   $('#view').innerHTML=
-    '<div class="start-switch">'+modeSwitch('quiz')+'</div>'+
+    '<div class="start-switch">'+modeSwitch('quiz')+themeControl()+'</div>'+
     '<section class="hero start-hero"><p class="eyebrow">Bộ câu hỏi trắc nghiệm</p><h1>'+esc(title)+'</h1>'+ 
     '<div class="abcd" aria-hidden="true"><span style="--d:.05s">A</span><span style="--d:.12s">B</span><span class="on" style="--d:.19s">C</span><span style="--d:.26s">D</span></div>'+
     '<p class="lede">Nạp bộ câu hỏi từ file JSON bên ngoài. Tên bộ đề, nội dung câu hỏi, đáp án, mức độ và phần giải thích sẽ được lấy từ file đã chọn.</p></section>'+resume+

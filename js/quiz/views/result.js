@@ -6,6 +6,7 @@ import {TYPE} from '../constants.js';
 import {explanationHTML, isRight, nextBatchPart, startSession, tally} from '../engine.js';
 import {quizState, save} from '../state.js';
 import {optsHTML, qBody, stopTimer} from './test.js';
+import {themeControl} from '../../core/theme.js';
 
 /* ---------- kết quả và chữa bài ---------- */
 function agg(keyFn){var m={},ord=[];quizState.session.order.forEach(function(qi){var k=String(keyFn(quizState.data[qi]));if(!m[k]){m[k]={c:0,t:0};ord.push(k)}m[k].t++;if(isRight(qi))m[k].c++});return ord.sort().map(function(k){return {k:k,c:m[k].c,t:m[k].t}})}
@@ -18,7 +19,7 @@ export function showResult(auto){
   var batchState=quizState.session.batch?quizState.session:returnBatchState;
   var batchForNav=batchState?batchState.batch:null;
   var partText=quizState.session.batch?' — Phần '+(quizState.session.batch.chunkIndex+1)+'/'+quizState.session.batch.chunks.length:(returnBatchState?' — Ôn câu sai, phần '+(batchForNav.chunkIndex+1)+'/'+batchForNav.chunks.length:'');
-  $('#top').innerHTML='<div class="top-in"><button class="brand" id="home2">'+esc(quizState.title)+esc(partText)+'</button><div class="prog"></div><button class="btn" id="again0">Làm bài mới</button></div>';
+  $('#top').innerHTML='<div class="top-in"><button class="brand" id="home2">'+esc(quizState.title)+esc(partText)+'</button><div class="prog"></div>'+themeControl(true)+'<button class="btn" id="again0">Làm bài mới</button></div>';
   $('#home2').onclick=showStart;$('#again0').onclick=showStart;
   var r=tally(),pct=r.c/r.t*100,s10=r.c/r.t*10,used=fmt((quizState.session.submittedAt||Date.now())-quizState.session.startedAt),wrongN=r.w+r.u;
   var batchStats=batchState?sumResults(batchState.batch.results):null;

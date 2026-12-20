@@ -1,0 +1,110 @@
+/* Bộ chọn theme dùng chung trên tất cả màn hình. */
+.theme-control {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 3px 7px 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--muted);
+  transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+}
+.theme-control:hover { border-color: var(--accent); color: var(--ink); }
+.theme-control > i { font-size: 16px; color: var(--accent); }
+.theme-caption { font-size: 12px; font-weight: 600; }
+.theme-select {
+  width: auto;
+  min-width: 92px;
+  min-height: 29px;
+  padding: 3px 22px 3px 7px;
+  border: 0;
+  border-radius: 999px;
+  outline: 0;
+  background-color: transparent;
+  color: var(--ink);
+  font: 600 12px var(--sans);
+  cursor: pointer;
+}
+.theme-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-select option { background: var(--paper); color: var(--ink); }
+.start-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+#top .top-in > .theme-control { margin-left: 0; }
+/* Trên thanh điều hướng, dùng nút palette nhỏ để không ép các nút thao tác trên mobile. */
+.theme-control-compact {
+  position: relative;
+  justify-content: center;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  overflow: hidden;
+}
+.theme-control-compact .theme-caption { display: none; }
+.theme-control-compact .theme-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 100%;
+  padding: 0;
+  opacity: 0;
+  appearance: none;
+  cursor: pointer;
+}
+.theme-control-compact > i { pointer-events: none; }
+.theme-control-compact:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+/* Đồng bộ màu trạng thái, tránh để theme accent thay thế màu đúng/sai. */
+.grid button.ok, .legend .l-ok, .seg .s-ok, .dot.ok { background: var(--ok) !important; border-color: var(--ok) !important; color: var(--ok-ink) !important; }
+.grid button.bad, .legend .l-bad, .seg .s-bad, .dot.bad { background: var(--bad-soft) !important; border-color: var(--bad) !important; color: var(--bad) !important; }
+.legend .l-flag, .dot.na { background: var(--flag) !important; border-color: var(--flag) !important; }
+.opt.ok .let { color: var(--ok-ink) !important; }
+.opt.bad .let { color: var(--bad-ink) !important; }
+.tag.ok, .fb.ok { color: var(--ok-text) !important; }
+.tag.bad, .fb.bad { color: var(--bad-text) !important; }
+
+/* Các vùng tương tác trong Mind map kế thừa bảng màu hiện tại. */
+.ned-map, .ned-map-controls, .ned-map-controls button { background-color: var(--surface-deep); border-color: var(--line); color: var(--ink); }
+.ned-map svg text, .ned-map svg foreignObject, .ned-map svg foreignObject * { fill: var(--ink-soft); color: var(--ink-soft); }
+.ned-map svg foreignObject strong, .ned-map svg foreignObject b,
+.ned-map svg foreignObject h1, .ned-map svg foreignObject h2, .ned-map svg foreignObject h3,
+.ned-map svg foreignObject h4, .ned-map svg foreignObject h5, .ned-map svg foreignObject h6 { color: var(--ink) !important; }
+.ned-map svg foreignObject pre, .ned-map svg foreignObject code,
+.ned-map svg foreignObject .hljs, .ned-map svg foreignObject [class*="language-"] {
+  background: var(--code-bg) !important; color: var(--code-ink) !important; border-color: var(--line) !important;
+}
+.ned-map svg foreignObject table, .ned-map svg foreignObject th, .ned-map svg foreignObject td { background: var(--surface-1) !important; color: var(--ink-soft) !important; border-color: var(--line) !important; }
+.ned-map svg foreignObject th { background: var(--surface-2) !important; color: var(--ink) !important; }
+.ned-map svg foreignObject a { color: var(--accent) !important; }
+.ned-map svg foreignObject mark { background: var(--highlight-soft) !important; color: var(--ink) !important; }
+.ned-map svg path { stroke: var(--line-strong); }
+.ned-map svg circle { stroke: var(--muted); }
+.ned-map-controls input[type="range"] { accent-color: var(--accent); }
+
+/* Chuyển theme không nhấp nháy; tránh animate các phần tử lớn hoặc nội dung đang gõ. */
+html[data-theme] .top, html[data-theme] .panel, html[data-theme] .card,
+html[data-theme] .side, html[data-theme] .md-sheet, html[data-theme] .dlg,
+html[data-theme] .theme-control, html[data-theme] .btn, html[data-theme] .opt,
+html[data-theme] .find, html[data-theme] .ned textarea {
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: .18s;
+  transition-timing-function: ease;
+}
+@media (max-width: 760px) {
+  .theme-caption { display: none; }
+  .theme-control { gap: 3px; min-height: 36px; padding: 2px 5px 2px 8px; }
+  .theme-select { min-width: 77px; max-width: 82px; padding-left: 4px; font-size: 11px; }
+  .start-switch { align-items: flex-start; }
+}
+@media (max-width: 480px) {
+  .start-switch { gap: 6px; }
+  .start-switch .modeswitch button { padding-inline: 9px; }
+  .theme-select { min-width: 68px; max-width: 72px; }
+  #top .top-in > .theme-control { padding-inline: 5px; }
+}

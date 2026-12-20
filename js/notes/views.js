@@ -1,6 +1,7 @@
 /* Màn hình Ôn lý thuyết: cây thư mục, mục lục, trình đọc/soạn, cuộn */
 import {ui} from '../core/modal.js';
 import {bindSwitch, modeSwitch} from '../core/router.js';
+import {themeControl} from '../core/theme.js';
 import {$, esc} from '../core/utils.js';
 import {nBind} from './actions.js';
 import {mdRender} from './markdown.js';
@@ -94,7 +95,7 @@ export function showNotes(){
 }
 function nDrawTop(){
   var d=nCur();
-  $('#top').innerHTML='<div class="top-in">'+modeSwitch('notes')+
+  $('#top').innerHTML='<div class="top-in">'+modeSwitch('notes')+themeControl(true)+
     '<button class="brand" id="nBrand" title="Về đầu trang">'+esc(d?nTitle(d):'Ôn lý thuyết')+'</button>'+
     '<div class="prog">'+(NU.edit?'':'<div class="bar"><i id="nbar"></i></div><span id="npct"></span>')+'</div>'+
     (d?'<button class="btn" id="nEdit" aria-pressed="'+NU.edit+'" title="'+(NU.edit?'Quay lại đọc':'Soạn hoặc dán nội dung')+'"><i class="ph '+(NU.edit?'ph-eye':'ph-pencil-simple')+'" aria-hidden="true"></i><span class="lbl">'+(NU.edit?'Đọc':'Soạn')+'</span></button>':'')+

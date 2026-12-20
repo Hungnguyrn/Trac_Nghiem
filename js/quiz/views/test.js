@@ -6,6 +6,7 @@ import {LET, TYPE} from '../constants.js';
 import {explanationHTML, isRight, qKind, shownAns, submit} from '../engine.js';
 import {exportProgress} from '../progress.js';
 import {quizState, save} from '../state.js';
+import {themeControl} from '../../core/theme.js';
 
 var timerId=null;
 /* ---------- phần câu hỏi ---------- */
@@ -15,7 +16,7 @@ export function showTest(){
   $('#top').innerHTML='<div class="top-in"><button class="brand" id="home" title="Về trang đầu (bài làm được lưu)">'+esc(quizState.title)+esc(partLabel)+'</button>'+ 
     '<div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt"></span></div>'+ 
     (quizState.session.endAt?'<span class="timer-w"><i class="ph ph-hourglass-high"></i><span class="timer" id="timer" role="timer"></span></span>':'')+ 
-    '<button class="btn" id="exp" title="Lưu tiến độ ra file JSON"><i class="ph ph-floppy-disk"></i> Lưu file</button><button class="btn navtoggle" id="navt"><i class="ph ph-list"></i> Danh sách</button><button class="btn primary" id="sub"><i class="ph ph-check-circle"></i> Nộp bài</button></div>';
+    themeControl(true)+'<button class="btn" id="exp" title="Lưu tiến độ ra file JSON"><i class="ph ph-floppy-disk"></i> Lưu file</button><button class="btn navtoggle" id="navt"><i class="ph ph-list"></i> Danh sách</button><button class="btn primary" id="sub"><i class="ph ph-check-circle"></i> Nộp bài</button></div>';
   $('#view').className='test-view';$('#view').innerHTML='<div class="test"><section id="qwrap"></section><aside class="side" id="side" aria-label="Danh sách câu hỏi"></aside></div>'; 
   $('#home').onclick=function(){save();showStart()};$('#exp').onclick=exportProgress;$('#sub').onclick=openSubmit;$('#navt').onclick=function(){document.body.classList.add('nav-open')};
   $('#qwrap').onclick=function(e){
