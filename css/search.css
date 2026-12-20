@@ -1,0 +1,62 @@
+/* Tìm kiếm trong tài liệu: thanh tìm, kết quả, tô sáng, thanh nổi cuối trang */
+/* ===== Tìm kiếm trong Ôn lý thuyết ===== */
+.nread-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
+.nread-head .nread-tabs{margin:0}
+.find{flex:1 1 300px;min-width:0;display:flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 14px;border:1px solid #363636;border-radius:999px;background:#0c0c0c}
+.find:focus-within{border-color:#bdbdbd}
+.find>i{flex:none;font-size:18px;color:var(--muted)}
+.find input{flex:1;min-width:0;padding:10px 6px;border:0;outline:0;background:none;color:var(--ink);font:inherit;-webkit-appearance:none;appearance:none}
+.find input::-webkit-search-cancel-button{display:none}
+.find-count{flex:none;font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.find-btn{flex:none;width:32px;height:32px;border:0;border-radius:999px;background:none;color:#a8a8a8}
+.find-btn:hover:not(:disabled){background:rgba(255,255,255,.08);color:#fff}
+.find-btn:disabled{opacity:.3}
+.find-back{flex:none;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:1px solid #3a3a3a;border-radius:999px;background:none;color:var(--ink);font-size:13px}
+.find-back:hover{border-color:#bdbdbd}
+.find-scope{flex:none;display:inline-flex;gap:2px;padding:3px;border:1px solid #303030;border-radius:999px;background:#0c0c0c}
+.find-scope button{min-height:34px;padding:5px 13px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:13px;font-weight:500;white-space:nowrap}
+.find-scope button:hover{color:var(--ink)}
+.find-scope button[aria-pressed="true"]{background:#f5f5f5;color:#090909;font-weight:600}
+.nread-results{display:none;min-width:0}
+.nread[data-find="results"] .nread-results{display:block}
+.nread[data-find="results"] .nread-content{display:none}
+.nread[data-pane="map"] .nread-results,.nread[data-pane="map"] .find,.nread[data-pane="map"] .find-scope{display:none}
+.res-head{margin:0 0 14px;color:var(--muted)}
+.res-head b{color:var(--ink)}
+.res-list{margin:0;padding:0;list-style:none}
+.res{margin:0 0 10px;border:1px solid #2c2c2c;border-radius:14px;overflow:hidden}
+.res-open{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border:0;background:#101010;color:var(--ink);text-align:left}
+.res-open:hover,.res-snip:hover{background:#181818}
+.res-open>i{flex:none;font-size:18px;color:var(--muted)}
+.res-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.res-path{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res-n{flex:none;min-width:26px;padding:1px 8px;border:1px solid #3a3a3a;border-radius:999px;font-size:12px;text-align:center;color:var(--muted)}
+.res-snip{display:block;width:100%;padding:9px 14px 9px 42px;border:0;border-top:1px solid #222;background:none;color:#cfcfcf;text-align:left;font-size:14px;line-height:1.6}
+.res-snip mark{padding:0 2px;border-radius:3px;background:rgba(255,255,255,.28);color:#fff}
+.res-empty{text-align:center}
+.res-empty>i{font-size:30px;color:var(--muted)}
+.md mark.find-hit{padding:0;border-radius:3px;background:rgba(255,255,255,.3);color:#fff;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 120px)}
+.md mark.find-hit.cur{background:#f5f5f5;color:#090909;box-shadow:0 0 0 2px #f5f5f5}
+.md mark.find-hit.cur *{color:#090909}
+@media (max-width:640px){
+  .find{flex-basis:100%}
+  .find-scope{width:100%}
+  .find-scope button{flex:1}
+  .find-back span{display:none}
+  .res-snip{padding-left:14px}
+}
+/* thanh điều hướng kết quả nổi ở cuối màn hình */
+.find-float{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:2px;max-width:calc(100vw - 24px);padding:5px 6px;border:1px solid #3a3a3a;border-radius:999px;background:rgba(18,18,18,.94);box-shadow:0 10px 32px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ff-q{display:inline-flex;align-items:center;gap:6px;max-width:150px;min-width:0;padding:6px 10px;border:0;border-radius:999px;background:none;color:var(--ink);font-size:13.5px}
+.ff-q i{flex:none;color:var(--muted);font-size:16px}
+.ff-q span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ff-q:hover{background:rgba(255,255,255,.08)}
+.ff-btn{flex:none;width:36px;height:36px;border:0;border-radius:999px;background:none;color:#cfcfcf;font-size:17px}
+.ff-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.ff-count{min-width:46px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.nread[data-pane="map"] .find-float{display:none}
+@media (max-width:480px){.ff-q{max-width:96px}}
+/* Khối "Fix bố cục ôn lý thuyết" phía trên đặt lại số cột và đè mất quy tắc thu gọn cho màn hình nhỏ; khôi phục tại đây (đặt cuối để thắng thứ tự) */
+@media (max-width:900px){.notes{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.ned{grid-template-columns:minmax(0,1fr)}}
