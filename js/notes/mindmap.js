@@ -1,4 +1,5 @@
 /* Tải Markmap khi cần, vẽ, zoom/pan */
+import {getMindmapColors} from '../core/theme.js';
 import {$} from '../core/utils.js';
 import {mdOutline} from './outline.js';
 import {NU, nCur, nTitle} from './state.js';
@@ -56,7 +57,14 @@ export function nRenderMap(svgSelector,wrapSelector){
   say('Bấm vào sơ đồ để chọn · ← ↑ → ↓ di chuyển · + / − thu phóng · 0 vừa khung');
   try{
     clearMap();
-    var instance=window.markmap.Markmap.create(svg,{autoFit:true,duration:250,zoom:true,pan:true},root);
+    var palette=getMindmapColors();
+    var colorFn=function(node){
+      var idx=0;
+      if(node&&node.state&&typeof node.state.id==='number')idx=node.state.id;
+      else if(node&&node.depth)idx=node.depth;
+      return palette[Math.abs(idx)%palette.length];
+    };
+    var instance=window.markmap.Markmap.create(svg,{autoFit:true,duration:260,zoom:true,pan:true,color:colorFn},root);
     svg._markmapInstance=instance;svg._mapZoom=100;
     if(wrap){var slider=wrap.querySelector('[data-map-zoom]'),value=wrap.querySelector('[data-map-zoom-value]');if(slider)slider.value='100';if(value)value.textContent='100%';}
   }catch(err){
@@ -94,8 +102,18 @@ export function nMapAct(wrap,action){
     if(mm.svg&&mm.zoom){var dx=action==='left'?75:action==='right'?-75:0,dy=action==='up'?75:action==='down'?-75:0;try{mm.svg.transition().duration(100).call(mm.zoom.translateBy,dx,dy)}catch(ignore){}}
   }
 }
+var _mmThemeBound=false;
 export function nMapBind(){
   var root=$('#nmain');if(!root)return;
+  if(!_mmThemeBound){
+    _mmThemeBound=true;
+    document.addEventListener('app-theme-change',function(){
+      if(document.body.dataset.view!=='notes')return;
+      var ned=$('#ned'),read=$('#nread');
+      if(ned&&ned.dataset.pane==='map'&&$('#nMap')&&$('#nMap')._markmapInstance)nRenderMap('#nMap','#nMapWrap');
+      else if(read&&read.dataset.pane==='map'&&$('#nReadMap')&&$('#nReadMap')._markmapInstance)nRenderMap('#nReadMap','#nReadMapWrap');
+    });
+  }
   Array.prototype.forEach.call(root.querySelectorAll('.ned-map'),function(wrap){wrap.onpointerdown=function(e){if(e.target&&e.target.closest&&e.target.closest('svg')){try{wrap.focus({preventScroll:true})}catch(ignore){wrap.focus()}}};});
   Array.prototype.forEach.call(root.querySelectorAll('[data-map-zoom]'),function(slider){slider.oninput=function(){nMapSetZoom(slider.closest('.ned-map'),Number(slider.value));};});
 }

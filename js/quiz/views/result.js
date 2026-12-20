@@ -1,12 +1,12 @@
 /* Màn hình kết quả: thống kê, chữa bài */
 import {ui} from '../../core/modal.js';
 import {showNotes, showStart} from '../../core/router.js';
+import {bindThemeSwitch, themeSwitchHTML} from '../../core/theme.js';
 import {$, esc, fmt} from '../../core/utils.js';
 import {TYPE} from '../constants.js';
 import {explanationHTML, isRight, nextBatchPart, startSession, tally} from '../engine.js';
 import {quizState, save} from '../state.js';
 import {optsHTML, qBody, stopTimer} from './test.js';
-import {themeControl} from '../../core/theme.js';
 
 /* ---------- kết quả và chữa bài ---------- */
 function agg(keyFn){var m={},ord=[];quizState.session.order.forEach(function(qi){var k=String(keyFn(quizState.data[qi]));if(!m[k]){m[k]={c:0,t:0};ord.push(k)}m[k].t++;if(isRight(qi))m[k].c++});return ord.sort().map(function(k){return {k:k,c:m[k].c,t:m[k].t}})}
@@ -19,7 +19,8 @@ export function showResult(auto){
   var batchState=quizState.session.batch?quizState.session:returnBatchState;
   var batchForNav=batchState?batchState.batch:null;
   var partText=quizState.session.batch?' — Phần '+(quizState.session.batch.chunkIndex+1)+'/'+quizState.session.batch.chunks.length:(returnBatchState?' — Ôn câu sai, phần '+(batchForNav.chunkIndex+1)+'/'+batchForNav.chunks.length:'');
-  $('#top').innerHTML='<div class="top-in"><button class="brand" id="home2">'+esc(quizState.title)+esc(partText)+'</button><div class="prog"></div>'+themeControl(true)+'<button class="btn" id="again0">Làm bài mới</button></div>';
+  $('#top').innerHTML='<div class="top-in"><button class="brand" id="home2">'+esc(quizState.title)+esc(partText)+'</button><div class="prog"></div>'+themeSwitchHTML()+'<button class="btn" id="again0">Làm bài mới</button></div>';
+  bindThemeSwitch($('#top'));
   $('#home2').onclick=showStart;$('#again0').onclick=showStart;
   var r=tally(),pct=r.c/r.t*100,s10=r.c/r.t*10,used=fmt((quizState.session.submittedAt||Date.now())-quizState.session.startedAt),wrongN=r.w+r.u;
   var batchStats=batchState?sumResults(batchState.batch.results):null;
@@ -32,7 +33,7 @@ export function showResult(auto){
   var cloTitle={};quizState.data.forEach(function(q){if(q.clo)cloTitle[q.clo]=q.cloTitle});
   var groups=agg(function(q){return q.group||'Chưa phân nhóm'});
   $('#view').className='result-view';$('#view').innerHTML='<section class="res-hero"><p class="eyebrow">Tổng kết bài làm</p><h1>'+(quizState.session.retryContext?'Kết quả làm lại câu sai':('Kết quả'+(quizState.session.batch?' phần '+(quizState.session.batch.chunkIndex+1)+'/'+quizState.session.batch.chunks.length:'')))+'</h1>'+(quizState.session.retryContext?'<p class="sub2">Đây là lượt ôn tập riêng. Điểm và tiến độ của phần đã hoàn thành được giữ nguyên.</p>':'')+(auto?'<p class="sub2">Hết giờ, bài được nộp tự động.</p>':'')+
-    '<div class="big">'+r.c+'<small>/'+r.t+'</small></div><p class="sub2">'+pct.toFixed(0)+'% đúng, tương đương '+s10.toFixed(1).replace('.',',')+'/10 điểm. Thời gian làm bài '+used+'.</p></section>'+ 
+    '<div class="big"><span id="scoreNum">'+r.c+'</span><small>/'+r.t+'</small></div><p class="sub2">'+pct.toFixed(0)+'% đúng, tương đương '+s10.toFixed(1).replace('.',',')+'/10 điểm. Thời gian làm bài '+used+'.</p></section>'+ 
     '<section class="panel result-overview"><h2><i class="ph ph-chart-donut"></i> Phân bố kết quả</h2><div class="seg" role="img" aria-label="Đúng '+r.c+', sai '+r.w+', bỏ trống '+r.u+'"><i class="s-ok" style="width:'+(r.c/r.t*100)+'%"></i><i class="s-bad" style="width:'+(r.w/r.t*100)+'%"></i><i class="s-na" style="width:'+(r.u/r.t*100)+'%"></i></div><div class="counts"><span><i class="dot ok"></i><b>'+r.c+'</b> đúng</span><span><i class="dot bad"></i><b>'+r.w+'</b> sai</span><span><i class="dot na"></i><b>'+r.u+'</b> bỏ trống</span></div></section>'+batchSummary+
     '<div class="two result-breakdown"><section class="panel"><h2>Theo mức độ</h2><div class="brk">'+brk(agg(function(q){return q.type}),function(k){return esc(TYPE[k]||'Không xác định')})+'</div></section>'+ 
     '<section class="panel"><h2>Theo chủ đề</h2><div class="brk">'+brk(groups,function(k){return esc(k)})+'</div></section></div>'+ 
@@ -41,6 +42,7 @@ export function showResult(auto){
     (batchForNav&&batchForNav.chunkIndex<batchForNav.chunks.length-1?'<button class="btn primary" id="nextBatch">Làm phần tiếp theo ('+batchForNav.chunks[batchForNav.chunkIndex+1].length+' câu)</button>':'')+ 
     (wrongN?'<button class="btn" id="retry">Làm lại '+wrongN+' câu sai hoặc bỏ trống</button>':'')+'<button class="btn" id="toNotes"><i class="ph ph-book-open-text"></i> Ôn lý thuyết</button><button class="btn" id="home3">Về trang đầu</button></div>'+ 
     '<section class="review-heading"><div><h2>Rà soát câu trả lời</h2><p class="hint">Lọc câu hỏi theo trạng thái để xem lại đáp án và giải thích.</p></div></section><div class="chips" id="chips"></div><div class="revlist" id="revlist"></div>';
+  animateCount($('#scoreNum'), r.c, 650);
   $('#again').onclick=function(){startSession(quizState.session.cfg)};
   if($('#nextBatch'))$('#nextBatch').onclick=function(){
     // If this is a retry result, restore the original completed batch before advancing.
@@ -58,6 +60,18 @@ export function showResult(auto){
     startSession(retryCfg,sub,undefined,retryContext);
   };
   $('#home3').onclick=showStart;$('#toNotes').onclick=function(){showNotes()};drawReview();window.scrollTo(0,0);
+}
+function animateCount(el,target,ms){
+  if(!el||target<=0)return;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var t0=performance.now();
+  function step(now){
+    var p=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-p,3);
+    if(el.isConnected)el.textContent=String(Math.round(target*e));
+    if(p<1&&el.isConnected)requestAnimationFrame(step);
+  }
+  el.textContent='0';
+  requestAnimationFrame(step);
 }
 function drawReview(){
   var f=ui.filter,st=function(qi){var a=quizState.session.ans[qi];return a===undefined?'na':(isRight(qi)?'ok':'bad')};

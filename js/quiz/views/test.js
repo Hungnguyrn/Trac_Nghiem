@@ -1,14 +1,14 @@
 /* Màn hình làm bài: câu hỏi, điều hướng, đồng hồ, phím tắt */
 import {closeModal, openModal, ui} from '../../core/modal.js';
 import {showStart} from '../../core/router.js';
+import {bindThemeSwitch, themeSwitchHTML} from '../../core/theme.js';
 import {$, esc, fmt} from '../../core/utils.js';
 import {LET, TYPE} from '../constants.js';
 import {explanationHTML, isRight, qKind, shownAns, submit} from '../engine.js';
 import {exportProgress} from '../progress.js';
 import {quizState, save} from '../state.js';
-import {themeControl} from '../../core/theme.js';
 
-var timerId=null;
+var timerId=null, navDir='';
 /* ---------- phần câu hỏi ---------- */
 export function showTest(){
   document.body.dataset.view='test';document.body.classList.remove('nav-open');ui.modal=false;$('#top').hidden=false;
@@ -16,8 +16,10 @@ export function showTest(){
   $('#top').innerHTML='<div class="top-in"><button class="brand" id="home" title="Về trang đầu (bài làm được lưu)">'+esc(quizState.title)+esc(partLabel)+'</button>'+ 
     '<div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt"></span></div>'+ 
     (quizState.session.endAt?'<span class="timer-w"><i class="ph ph-hourglass-high"></i><span class="timer" id="timer" role="timer"></span></span>':'')+ 
-    themeControl(true)+'<button class="btn" id="exp" title="Lưu tiến độ ra file JSON"><i class="ph ph-floppy-disk"></i> Lưu file</button><button class="btn navtoggle" id="navt"><i class="ph ph-list"></i> Danh sách</button><button class="btn primary" id="sub"><i class="ph ph-check-circle"></i> Nộp bài</button></div>';
+    themeSwitchHTML()+
+    '<button class="btn" id="exp" title="Lưu tiến độ ra file JSON"><i class="ph ph-floppy-disk"></i> Lưu file</button><button class="btn navtoggle" id="navt"><i class="ph ph-list"></i> Danh sách</button><button class="btn primary" id="sub"><i class="ph ph-check-circle"></i> Nộp bài</button></div>';
   $('#view').className='test-view';$('#view').innerHTML='<div class="test"><section id="qwrap"></section><aside class="side" id="side" aria-label="Danh sách câu hỏi"></aside></div>'; 
+  bindThemeSwitch($('#top'));
   $('#home').onclick=function(){save();showStart()};$('#exp').onclick=exportProgress;$('#sub').onclick=openSubmit;$('#navt').onclick=function(){document.body.classList.add('nav-open')};
   $('#qwrap').onclick=function(e){
     var o=e.target.closest('.opt[data-o]');if(o&&!o.hasAttribute('data-static')){choose(+o.dataset.o);return}
@@ -77,7 +79,9 @@ function drawQuestion(){
     ctl='<div class="confirm-row"><button type="button" class="btn primary" id="confirmBtn" data-act="confirm"'+(ready?'':' disabled')+'><i class="ph ph-check-circle"></i> Kiểm tra đáp án</button><span class="hint">'+(k==='multi'?'Chọn tất cả đáp án đúng rồi bấm Kiểm tra.':'Nhập đáp án rồi bấm Kiểm tra (hoặc nhấn Enter).')+'</span></div>';
   }
   var last=quizState.session.i===quizState.session.order.length-1;
-  $('#qwrap').innerHTML='<div class="quiz-context">'+esc(quizState.title)+(quizState.session.batch?' · Phần '+(quizState.session.batch.chunkIndex+1)+'/'+quizState.session.batch.chunks.length:'')+'</div><article class="card'+(ui.still?' still':'')+'">'+ 
+  var cardCls='card'+(ui.still?' still':(navDir?' slide-'+navDir:''));
+  navDir='';
+  $('#qwrap').innerHTML='<div class="quiz-context">'+esc(quizState.title)+(quizState.session.batch?' · Phần '+(quizState.session.batch.chunkIndex+1)+'/'+quizState.session.batch.chunks.length:'')+'</div><article class="'+cardCls+'">'+ 
     '<div class="meta"><span class="qno">Câu '+(quizState.session.i+1)+'<small>/'+quizState.session.order.length+'</small></span></div>'+ 
     (q.group&&q.group!=='Chưa phân nhóm'?'<p class="group">'+esc(q.group)+' &nbsp;(câu '+q.n+' trong file gốc)</p>':'')+ 
     qBody(q)+optsHTML(qi,locked,!locked)+ctl+fb+(locked?explanationHTML(q):'')+'</article>'+ 
@@ -134,7 +138,7 @@ function confirmAnswer(){
   save();ui.still=1;drawQuestion();ui.still=0;drawNav();drawTop();
 }
 function toggleFlag(){var qi=quizState.session.order[quizState.session.i];if(quizState.session.flags[qi])delete quizState.session.flags[qi];else quizState.session.flags[qi]=1;save();ui.still=1;drawQuestion();ui.still=0;drawNav()}
-function go(i){if(i<0)return;if(i>=quizState.session.order.length){openSubmit();return}quizState.session.i=i;save();drawQuestion();drawNav();window.scrollTo(0,0)}
+function go(i){if(i<0)return;if(i>=quizState.session.order.length){openSubmit();return}navDir=i>quizState.session.i?'next':(i<quizState.session.i?'prev':'');quizState.session.i=i;save();drawQuestion();drawNav();window.scrollTo(0,0)}
 /* ---------- đồng hồ ---------- */
 export function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
 function startTimer(){

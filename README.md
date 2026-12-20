@@ -13,8 +13,8 @@ Dùng ES modules nên **không mở bằng double-click** (`file://`). Chạy m�
 ## Muốn sửa gì thì mở file nào
 | Việc | File |
 |---|---|
-| Màu, font, biến `:root` | `css/tokens.css` |
-| Nút, panel, top bar, hộp thoại | `css/base.css` |
+| Màu, 3 theme (Monokai / Arctic / Paper), font, motion | `css/tokens.css`, `js/core/theme.js` |
+| Nút, panel, top bar, hộp thoại, chuyển theme | `css/base.css` |
 | Giao diện bắt đầu / làm bài / kết quả / câu nhiều đáp án | `css/quiz.css` |
 | Ôn lý thuyết: cây thư mục, mục lục, đọc/soạn | `css/notes.css` |
 | Sơ đồ tư duy | `css/mindmap.css` |

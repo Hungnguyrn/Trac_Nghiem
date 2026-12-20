@@ -1,112 +1,266 @@
-/* Sơ đồ tư duy Markmap: khung, thanh zoom, ghi đè nền tối */
-/* ===== Sơ đồ tư duy Markmap ===== */
-.ned-map-area{display:none;grid-column:1/-1;min-width:0}
-.ned[data-pane="map"] .ned-map-area{display:block}
-.ned[data-pane="map"] .ned-map{display:block}
-.ned-map{display:none;grid-column:1/-1;min-width:0;height:clamp(340px,calc(100dvh - 230px),760px);border:1px solid var(--line);border-radius:18px;background:var(--surface-deep);overflow:hidden;position:relative;isolation:isolate}
-.ned-map svg{display:block;width:100%;height:100%;min-height:0;outline:none}
-.ned-map:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ned-map-hint{margin:8px 4px 0;color:var(--muted);font-size:12px;line-height:1.45;text-align:left;pointer-events:none}
-.ned-map-empty{padding:24px;color:var(--muted);font-size:14px}
-.ned-map .markmap{
-  background:transparent;
-  /* Markmap mặc định dùng giao diện sáng; ghi đè toàn bộ biến màu cho nền tối */
-  --markmap-text-color:var(--ink-soft);
-  --markmap-highlight-bg:var(--highlight-soft);
-  --markmap-highlight-node-bg:var(--accent-wash);
-  --markmap-code-bg:var(--surface-1);
-  --markmap-code-color:var(--ink);
-  --markmap-circle-open-bg:var(--surface-1);
-  --markmap-a-color:var(--ink);
-  --markmap-a-hover-color:var(--ink);
-  --markmap-table-border:1px solid var(--line);
+/* Sơ đồ tư duy Markmap: khung, thanh zoom, hỗ trợ đủ 3 theme */
+
+.ned-map-area {
+  display: none;
+  grid-column: 1 / -1;
+  min-width: 0;
+  animation: fadeUpSoft 280ms var(--ease-out) both;
 }
-/* Nhãn thông thường sáng hơn; các phần Markdown in đậm được ưu tiên màu trắng. */
-.ned-map svg text{fill:var(--ink-soft)!important}
-.ned-map svg foreignObject{color:var(--ink-soft)!important}
-.ned-map svg foreignObject *{color:var(--ink-soft)}
-.ned-map svg foreignObject strong,.ned-map svg foreignObject b,
-.ned-map svg foreignObject h1,.ned-map svg foreignObject h2,.ned-map svg foreignObject h3,
-.ned-map svg foreignObject h4,.ned-map svg foreignObject h5,.ned-map svg foreignObject h6{color:var(--ink)!important;font-weight:800!important}
-/* Code / pre / table trong node Markmap — nền tối, chữ sáng (tránh khối trắng) */
+
+.ned[data-pane="map"] .ned-map-area { display: block; }
+.ned[data-pane="map"] .ned-map { display: block; }
+
+.ned-map {
+  display: none;
+  grid-column: 1 / -1;
+  min-width: 0;
+  height: clamp(340px, calc(100dvh - 230px), 760px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-elev);
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--specular);
+}
+
+.ned-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  outline: none;
+}
+
+.ned-map:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ned-map-hint {
+  margin: 8px 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+  pointer-events: none;
+}
+
+.ned-map-empty {
+  padding: 24px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ned-map .markmap {
+  background: transparent;
+  --markmap-text-color: var(--mm-text);
+  --markmap-highlight-bg: var(--mark-bg);
+  --markmap-highlight-node-bg: var(--mm-node-hl);
+  --markmap-code-bg: var(--code-bg);
+  --markmap-code-color: var(--code-ink);
+  --markmap-circle-open-bg: var(--mm-circle-open);
+  --markmap-a-color: var(--accent);
+  --markmap-a-hover-color: var(--accent-2);
+  --markmap-table-border: 1px solid var(--line);
+}
+
+.ned-map svg text { fill: var(--mm-text) !important; }
+.ned-map svg foreignObject { color: var(--mm-text) !important; }
+.ned-map svg foreignObject * { color: var(--mm-text); }
+
+.ned-map svg foreignObject strong,
+.ned-map svg foreignObject b,
+.ned-map svg foreignObject h1,
+.ned-map svg foreignObject h2,
+.ned-map svg foreignObject h3,
+.ned-map svg foreignObject h4,
+.ned-map svg foreignObject h5,
+.ned-map svg foreignObject h6 {
+  color: var(--mm-strong) !important;
+  font-weight: 700 !important;
+}
+
 .ned-map svg foreignObject pre,
 .ned-map svg foreignObject code,
 .ned-map svg foreignObject .hljs,
-.ned-map svg foreignObject [class*="language-"]{
-  background:var(--surface-1)!important;
-  color:var(--ink)!important;
-  border:1px solid var(--line)!important;
-  border-radius:8px!important;
-  font-family:var(--mono),ui-monospace,monospace!important;
-  font-size:12px!important;
-  line-height:1.45!important;
-  padding:8px 10px!important;
-  margin:4px 0!important;
-  white-space:pre-wrap!important;
-  word-break:break-word!important;
-  box-shadow:none!important;
+.ned-map svg foreignObject [class*="language-"] {
+  background: var(--code-bg) !important;
+  color: var(--code-ink) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  font-family: var(--mono), ui-monospace, monospace !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  padding: 7px 9px !important;
+  margin: 4px 0 !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  box-shadow: none !important;
 }
+
 .ned-map svg foreignObject pre code,
-.ned-map svg foreignObject pre .hljs{
-  background:transparent!important;
-  border:0!important;
-  padding:0!important;
-  margin:0!important;
-  color:inherit!important;
+.ned-map svg foreignObject pre .hljs {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: inherit !important;
 }
-.ned-map svg foreignObject code:not(pre code){
-  padding:1px 5px!important;
-  border-radius:4px!important;
-  background:var(--surface-2)!important;
-  border:1px solid var(--line)!important;
-  font-size:.9em!important;
+
+.ned-map svg foreignObject code:not(pre code) {
+  padding: 1px 5px !important;
+  border-radius: 5px !important;
+  background: var(--inline-code-bg) !important;
+  color: var(--inline-code-ink) !important;
+  border: 1px solid var(--line) !important;
+  font-size: 0.9em !important;
 }
-.ned-map svg foreignObject table{
-  background:var(--surface-1)!important;
-  color:var(--ink-soft)!important;
-  border-collapse:collapse!important;
-  border:1px solid var(--line)!important;
-  border-radius:8px!important;
-  overflow:hidden!important;
-  font-size:12px!important;
+
+.ned-map svg foreignObject table {
+  background: var(--paper) !important;
+  color: var(--mm-text) !important;
+  border-collapse: collapse !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  font-size: 12px !important;
 }
+
 .ned-map svg foreignObject th,
-.ned-map svg foreignObject td{
-  background:var(--surface-1)!important;
-  color:var(--ink-soft)!important;
-  border:1px solid var(--line)!important;
-  padding:4px 8px!important;
+.ned-map svg foreignObject td {
+  background: var(--paper) !important;
+  color: var(--mm-text) !important;
+  border: 1px solid var(--line) !important;
+  padding: 4px 8px !important;
 }
-.ned-map svg foreignObject th{background:var(--surface-2)!important;color:var(--ink)!important;font-weight:600!important}
-.ned-map svg foreignObject a{color:var(--ink)!important;text-decoration:underline!important}
-.ned-map svg foreignObject mark{background:var(--highlight-soft)!important;color:var(--ink)!important;border-radius:4px;padding:0 .25em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.ned-map svg foreignObject mark *{color:var(--ink)!important}
-.ned-map svg foreignObject del{color:var(--muted)!important}
-.ned-map svg path{stroke:var(--line-strong)}
-.ned-map svg circle{stroke:var(--line-strong)}
-.ned-map-controls{position:absolute;top:10px;left:10px;z-index:4;display:flex;align-items:center;gap:5px;max-width:calc(100% - 20px);padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface-glass);box-shadow:0 3px 14px rgba(0,0,0,.32);backdrop-filter:blur(8px)}
-.ned-map-controls button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface-1);color:var(--ink);cursor:pointer}
-.ned-map-controls button:hover{background:var(--surface-3);border-color:var(--line-strong)}
-.ned-map-controls button:focus-visible,.ned-map-controls input:focus-visible{outline:2px solid var(--line-strong);outline-offset:2px}
-.ned-map-controls button i{font-size:16px}
-.ned-map-controls input[type="range"]{width:clamp(88px,12vw,150px);min-width:70px;margin:0 2px;accent-color:var(--accent);cursor:pointer}
-.ned-map-zoom-value{min-width:37px;color:var(--ink-soft);text-align:center;font-size:11px;font-variant-numeric:tabular-nums}
-.ned[data-pane="map"] .ned-preview{display:none}
-@media (min-width:1101px){.ned-tabs{display:inline-flex}.ned[data-pane="map"] .ned-write{display:block}}
-@media (max-width:1100px){
-  .ned[data-pane="map"] .ned-write,.ned[data-pane="map"] .ned-preview{display:none}
-  .ned[data-pane="map"] .ned-map{display:block}
-  .ned-map{height:clamp(300px,calc(100dvh - 250px),620px)}
+
+.ned-map svg foreignObject th {
+  background: var(--surface) !important;
+  color: var(--mm-strong) !important;
+  font-weight: 600 !important;
 }
-/* Chuyển Đọc / Mind map ngay cả khi không ở chế độ soạn */
-.nread{display:block;min-width:0}
-.nread-tabs{display:inline-flex;margin:0 0 12px;}
-.nread-tabs button,.ned-tabs button{display:inline-flex;align-items:center;gap:7px}
-.nread[data-pane="map"] .nread-content{display:none}
-.nread-map-area{display:none;min-width:0}
-.nread[data-pane="map"] .nread-map-area{display:block}
-.nread[data-pane="map"] .nread-map{display:block}
-.nread-map{height:clamp(360px,calc(100dvh - 230px),780px)}
-@media (max-width:1100px){.nread-map{height:clamp(300px,calc(100dvh - 250px),640px)}}
-@media (max-width:640px){.ned-map-controls{top:7px;left:7px;gap:3px;padding:4px}.ned-map-controls button{flex-basis:28px;width:28px;height:28px}.ned-map-controls input[type="range"]{width:86px;min-width:68px}.ned-map-hint{margin:6px 2px 0;font-size:11px}.nread-tabs button,.ned-tabs button{gap:5px}}
-@media (max-width:480px){.nread-tabs button i,.ned-tabs button i{display:inline-block}}
+
+.ned-map svg foreignObject a {
+  color: var(--accent) !important;
+  text-decoration: underline !important;
+}
+
+.ned-map svg foreignObject mark {
+  background: var(--mark-bg) !important;
+  color: var(--mark-ink) !important;
+  border-radius: 4px;
+  padding: 0 0.25em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.ned-map svg foreignObject mark * { color: var(--mark-ink) !important; }
+.ned-map svg foreignObject del { color: var(--muted) !important; }
+
+.ned-map svg path {
+  transition: stroke 260ms var(--ease-out);
+}
+
+.ned-map-controls {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - 24px);
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  background: var(--top-bg);
+  box-shadow: var(--shadow-md);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.ned-map-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-spring);
+}
+
+.ned-map-controls button:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.ned-map-controls button:active {
+  transform: scale(0.92);
+}
+
+.ned-map-controls button i { font-size: 16px; }
+
+.ned-map-controls input[type="range"] {
+  width: clamp(88px, 12vw, 150px);
+  min-width: 70px;
+  margin: 0 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.ned-map-zoom-value {
+  min-width: 38px;
+  color: var(--ink-soft);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ned[data-pane="map"] .ned-preview { display: none; }
+
+@media (min-width: 1101px) {
+  .ned-tabs { display: inline-flex; }
+  .ned[data-pane="map"] .ned-write { display: block; }
+}
+
+@media (max-width: 1100px) {
+  .ned[data-pane="map"] .ned-write,
+  .ned[data-pane="map"] .ned-preview { display: none; }
+  .ned[data-pane="map"] .ned-map { display: block; }
+  .ned-map { height: clamp(300px, calc(100dvh - 250px), 620px); }
+}
+
+/* Chuyển Đọc / Mind map ở chế độ đọc */
+.nread { display: block; min-width: 0; }
+.nread-tabs { display: inline-flex; margin: 0 0 12px; }
+.nread-tabs button, .ned-tabs button { display: inline-flex; align-items: center; gap: 7px; }
+.nread[data-pane="map"] .nread-content { display: none; }
+.nread-map-area { display: none; min-width: 0; animation: fadeUpSoft 280ms var(--ease-out) both; }
+.nread[data-pane="map"] .nread-map-area { display: block; }
+.nread[data-pane="map"] .nread-map { display: block; }
+.nread-map { height: clamp(360px, calc(100dvh - 230px), 780px); }
+
+@media (max-width: 1100px) {
+  .nread-map { height: clamp(300px, calc(100dvh - 250px), 640px); }
+}
+
+@media (max-width: 640px) {
+  .ned-map-controls { top: 8px; left: 8px; gap: 3px; padding: 4px; }
+  .ned-map-controls button { flex-basis: 28px; width: 28px; height: 28px; }
+  .ned-map-controls input[type="range"] { width: 86px; min-width: 68px; }
+  .ned-map-hint { margin: 6px 2px 0; font-size: 11px; }
+  .nread-tabs button, .ned-tabs button { gap: 5px; }
+}
+
+@media (max-width: 480px) {
+  .nread-tabs button i, .ned-tabs button i { display: inline-block; }
+}

@@ -1,7 +1,7 @@
 /* Màn hình Ôn lý thuyết: cây thư mục, mục lục, trình đọc/soạn, cuộn */
 import {ui} from '../core/modal.js';
 import {bindSwitch, modeSwitch} from '../core/router.js';
-import {themeControl} from '../core/theme.js';
+import {bindThemeSwitch, themeSwitchHTML} from '../core/theme.js';
 import {$, esc} from '../core/utils.js';
 import {nBind} from './actions.js';
 import {mdRender} from './markdown.js';
@@ -95,15 +95,16 @@ export function showNotes(){
 }
 function nDrawTop(){
   var d=nCur();
-  $('#top').innerHTML='<div class="top-in">'+modeSwitch('notes')+themeControl(true)+
+  $('#top').innerHTML='<div class="top-in">'+modeSwitch('notes')+
     '<button class="brand" id="nBrand" title="Về đầu trang">'+esc(d?nTitle(d):'Ôn lý thuyết')+'</button>'+
     '<div class="prog">'+(NU.edit?'':'<div class="bar"><i id="nbar"></i></div><span id="npct"></span>')+'</div>'+
+    themeSwitchHTML()+
     (d?'<button class="btn" id="nEdit" aria-pressed="'+NU.edit+'" title="'+(NU.edit?'Quay lại đọc':'Soạn hoặc dán nội dung')+'"><i class="ph '+(NU.edit?'ph-eye':'ph-pencil-simple')+'" aria-hidden="true"></i><span class="lbl">'+(NU.edit?'Đọc':'Soạn')+'</span></button>':'')+
     '<button class="btn navtoggle" id="navt"><i class="ph ph-list" aria-hidden="true"></i><span class="lbl">Mục lục</span></button></div>';
   $('#nBrand').onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
   if($('#nEdit'))$('#nEdit').onclick=function(){nPosSave();NU.edit=!NU.edit;showNotes()};
   $('#navt').onclick=function(){document.body.classList.add('nav-open')};
-  bindSwitch();
+  bindSwitch();bindThemeSwitch($('#top'));
 }
 function nTocHTML(){
   var hs=NU.heads;
